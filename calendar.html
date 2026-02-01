@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>BeautyBook - Agenda</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="page-calendar">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="index.html" class="brand">
+          <img src="logo.png" alt="BeautyBook" class="logo-img-file">
+          <span>BeautyBook</span>
+        </a>
+        <nav class="nav">
+          <a href="services.html" class="nav-link">Servicios</a>
+          <a href="calendar.html" class="nav-link">Agenda</a>
+          <button id="logout-btn" class="nav-link btn" style="background:none;border:none;cursor:pointer;">Cerrar sesión</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+            <section id="admin-weekly-agenda" style="display:none; margin-bottom:32px;">
+              <h3>Agenda semanal (Administrador)</h3>
+              <div id="weekly-agenda-table"></div>
+            </section>
+      <section class="page-header">
+        <h2>Agenda semanal</h2>
+        <p class="muted">Agrega nuevas citas usando el formulario y organiza tu día.</p>
+      </section>
+      <section class="appointment-form">
+        <h3>Agregar cita</h3>
+        <form class="form-inline" method="post">
+          <input type="text" name="client" placeholder="Nombre del cliente" required>
+          <button type="button" class="btn btn-service-toggle" id="serviceToggle">📋 Servicios</button>
+          <div class="service-selection" id="serviceDropdown" style="display:none;">
+            <div class="radio-group">
+              <input type="checkbox" id="service-1" name="services" value="Uñas Acrílicas" class="radio-input">
+              <label for="service-1" class="radio-label">
+                <span class="radio-inner-circle"></span>
+                Uñas Acrílicas - $800
+              </label>
+              <input type="checkbox" id="service-2" name="services" value="Uñas Polygel" class="radio-input">
+              <label for="service-2" class="radio-label">
+                <span class="radio-inner-circle"></span>
+                Uñas Polygel - $700
+              </label>
+              <input type="checkbox" id="service-3" name="services" value="Uñas Soft Gel" class="radio-input">
+              <label for="service-3" class="radio-label">
+                <span class="radio-inner-circle"></span>
+                Uñas Soft Gel - $600
+              </label>
+              <input type="checkbox" id="service-4" name="services" value="Gel Semipermanente" class="radio-input">
+              <label for="service-4" class="radio-label">
+                <span class="radio-inner-circle"></span>
+                Gel Semipermanente - $500
+              </label>
+              <input type="checkbox" id="service-5" name="services" value="Pedicura" class="radio-input">
+              <label for="service-5" class="radio-label">
+                <span class="radio-inner-circle"></span>
+                Pedicura - $800
+              </label>
+            </div>
+          </div>
+          <input type="date" name="date" required>
+          <input type="time" name="time" required>
+          <button class="btn" type="submit">Añadir</button>
+        </form>
+      </section>
+
+      <section id="appointments-list" class="card" aria-live="polite">
+        <!-- Appointments rendered here by JS -->
+        <template id="admin-controls-template">
+          <button class="btn btn-edit" style="margin-right:6px;">Reagendar</button>
+          <button class="btn btn-delete">Cancelar cita</button>
+        </template>
+      </section>
+
+      <section id="daily-agenda" aria-live="polite" aria-label="Agenda del día">
+        <h3 id="today-title"></h3>
+        <div id="today-appointments"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">&copy; <span id="year">2026</span> BeautyBook</div>
+    </footer>
+    <script src="app.js"></script>
+                  <script>
+                    // Mostrar la fecha real en la agenda del día y solo las citas de hoy
+                    (function() {
+                      const meses = [
+                        "enero", "febrero", "marzo", "abril", "mayo", "junio",
+                        "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+                      ];
+                      const hoy = new Date();
+                      const fecha = `${hoy.getDate()} de ${meses[hoy.getMonth()]} de ${hoy.getFullYear()}`;
+                      const title = document.getElementById('today-title');
+                      if (title) title.textContent = `Agenda de hoy: ${fecha}`;
+
+                      // Mostrar solo citas de hoy para el usuario actual
+                      let user = null;
+                      try {
+                        user = JSON.parse(localStorage.getItem('bb_user_v1') || 'null');
+                      } catch (e) { user = null; }
+                      const appts = JSON.parse(localStorage.getItem('bb_appointments_v1') || '[]');
+                      const ymd = d => d.toISOString().slice(0,10);
+                      const hoyStr = ymd(hoy);
+                      let filtered = appts.filter(a => a.date === hoyStr);
+                      if (user && user.role !== 'admin') {
+                        filtered = filtered.filter(a => a.client === user.email);
+                      }
+                      let html = '';
+                      if (filtered.length === 0) {
+                        html = '<div class="card">No hay citas para hoy</div>';
+                      } else {
+                        html = filtered.map(a =>
+                          `<div class="card" style="margin-bottom:8px;">
+                            <b>${a.time}</b> — <span style="color:#b18597;">${a.client}</span> — <span style="color:#555;">${a.service}</span>
+                          </div>`
+                        ).join('');
+                      }
+                      document.getElementById('today-appointments').innerHTML = html;
+                    })();
+                  </script>
+              <script>
+                // Mostrar agenda semanal solo para administrador
+                (function() {
+                  let user = null;
+                  try {
+                    user = JSON.parse(localStorage.getItem('bb_user_v1') || 'null');
+                  } catch (e) { user = null; }
+                  if (user && user.role === 'admin') {
+                    document.getElementById('admin-weekly-agenda').style.display = '';
+                    // Renderizar agenda semanal
+                    const appts = JSON.parse(localStorage.getItem('bb_appointments_v1') || '[]');
+                    // Agrupar por día
+                    const grouped = {};
+                    appts.forEach(a => {
+                      if (!grouped[a.date]) grouped[a.date] = [];
+                      grouped[a.date].push(a);
+                    });
+                    // Ordenar días
+                    const days = Object.keys(grouped).sort();
+                    let html = '';
+                    if (days.length === 0) {
+                      html = '<div class="card">No hay citas registradas.</div>';
+                    } else {
+                      html = days.map(date => {
+                        const citas = grouped[date]
+                          .sort((a, b) => a.time.localeCompare(b.time));
+                        return `<div class="card" style="margin-bottom:12px;">
+                          <strong style="font-size:1.1em;">${date}</strong>
+                          <ul style="margin:8px 0 0 0; padding-left:18px;">
+                            ${citas.map(cita => `
+                              <li><b>${cita.time}</b> — <span style="color:#b18597;">${cita.client}</span> — <span style="color:#555;">${cita.service}</span></li>
+                            `).join('')}
+                          </ul>
+                        </div>`;
+                      }).join('');
+                    }
+                    document.getElementById('weekly-agenda-table').innerHTML = html;
+                  }
+                })();
+              </script>
+          <script>
+            // Mostrar controles de citas solo para administrador y funcionalidad de botones
+            (function() {
+              let user = null;
+              try {
+                user = JSON.parse(localStorage.getItem('bb_user_v1') || 'null');
+              } catch (e) { user = null; }
+              // Mostrar formulario solo para admin
+              if (user && user.role === 'admin') {
+                document.getElementById('admin-appointment-form').style.display = '';
+              }
+              // Agregar controles de edición/cancelación solo para admin
+              const observer = new MutationObserver(() => {
+                if (user && user.role === 'admin') {
+                  document.querySelectorAll('#appointments-list .card.flex').forEach(card => {
+                    if (!card.querySelector('.btn-edit')) {
+                      const tpl = document.getElementById('admin-controls-template');
+                      if (tpl) {
+                        const controls = tpl.content.cloneNode(true);
+                        card.querySelector('div[style*="flex:1"]')?.after(controls);
+                      }
+                    }
+                  });
+                  // Asignar funcionalidad a los botones
+                  document.querySelectorAll('.btn-edit').forEach(btn => {
+                    btn.onclick = function() {
+                      const card = this.closest('.card.flex');
+                      if (!card) return;
+                      const id = card.getAttribute('data-id');
+                      // Ejemplo: abrir un prompt para reagendar
+                      const nuevaFecha = prompt('Nueva fecha (YYYY-MM-DD):');
+                      const nuevaHora = prompt('Nueva hora (HH:MM):');
+                      if (nuevaFecha && nuevaHora) {
+                        // Actualizar cita en localStorage
+                        let appts = JSON.parse(localStorage.getItem('bb_appointments_v1') || '[]');
+                        appts = appts.map(a => a.id == id ? { ...a, date: nuevaFecha, time: nuevaHora } : a);
+                        localStorage.setItem('bb_appointments_v1', JSON.stringify(appts));
+                        location.reload();
+                      }
+                    };
+                  });
+                  document.querySelectorAll('.btn-delete').forEach(btn => {
+                    btn.onclick = function() {
+                      const card = this.closest('.card.flex');
+                      if (!card) return;
+                      const id = card.getAttribute('data-id');
+                      if (confirm('¿Seguro que deseas cancelar esta cita?')) {
+                        // Eliminar cita usando la función global si existe
+                        if (typeof onDelete === 'function') {
+                          onDelete.call({ dataset: { id } });
+                        }
+                      }
+                    };
+                  });
+                }
+              });
+              observer.observe(document.getElementById('appointments-list'), { childList: true, subtree: true });
+            })();
+          </script>
+      <script>
+        // Botón cerrar sesión: elimina usuario y redirige a login
+        document.getElementById('logout-btn')?.addEventListener('click', function() {
+          localStorage.removeItem('bb_user_v1');
+          window.location.href = 'login.html';
+        });
+      </script>
+  </body>
+</html>

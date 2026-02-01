@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeautyBook - Iniciar sesión</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="container centered">
+      <section class="login-card" aria-labelledby="login-title">
+        <img src="logo.png" alt="BeautyBook" class="logo-img-large">
+        <h1 id="login-title" class="logo">BeautyBook</h1>
+        <p class="lead">Accede a tu cuenta para gestionar citas</p>
+
+        <div id="login-section">
+          <form class="form" id="login-form" action="#" method="post" novalidate>
+            <div class="form-row">
+              <label for="email" class="sr-only">Correo electrónico</label>
+              <input id="email" name="email" type="email" placeholder="Correo electrónico" required autocomplete="email">
+              <small id="email-error" class="error-msg" style="display:none"></small>
+            </div>
+
+            <div class="form-row">
+              <label for="password" class="sr-only">Contraseña</label>
+              <input id="password" name="password" type="password" placeholder="Contraseña" required autocomplete="current-password">
+              <small id="password-error" class="error-msg" style="display:none"></small>
+            </div>
+
+            <div class="form-row">
+              <button type="submit" class="btn learn-more">Ingresar</button>
+            </div>
+            <div class="form-row">
+              <button type="button" onclick="window.location.href='index.html'" class="btn" style="margin-top: 8px; background: #eee; color: #333;">Volver al inicio</button>
+            </div>
+          </form>
+          
+          <p class="text-center" style="margin-top:20px; color:#666;">
+            ¿No tienes cuenta? <a href="#" id="toggle-register" style="color:#007acc; cursor:pointer; text-decoration:underline;">Regístrate aquí</a>
+          </p>
+        </div>
+
+        <div id="register-section" style="display:none;">
+          <form class="form" id="register-form" action="#" method="post" novalidate>
+            <div class="form-row">
+              <label for="reg-name" class="sr-only">Nombre</label>
+              <input id="reg-name" name="reg-name" type="text" placeholder="Nombre completo" required autocomplete="name">
+              <small id="reg-name-error" class="error-msg" style="display:none"></small>
+            </div>
+
+            <div class="form-row">
+              <label for="reg-email" class="sr-only">Correo electrónico</label>
+              <input id="reg-email" name="reg-email" type="email" placeholder="Correo electrónico" required autocomplete="email">
+              <small id="reg-email-error" class="error-msg" style="display:none"></small>
+            </div>
+
+            <div class="form-row">
+              <label for="reg-password" class="sr-only">Contraseña</label>
+              <input id="reg-password" name="reg-password" type="password" placeholder="Contraseña (mín. 8 caracteres)" required autocomplete="new-password">
+              <small id="reg-password-error" class="error-msg" style="display:none"></small>
+            </div>
+
+            <div class="form-row">
+              <label for="reg-password-confirm" class="sr-only">Confirmar contraseña</label>
+              <input id="reg-password-confirm" name="reg-password-confirm" type="password" placeholder="Confirmar contraseña" required autocomplete="new-password">
+              <small id="reg-password-confirm-error" class="error-msg" style="display:none"></small>
+            </div>
+
+            <div class="form-row" style="display:flex; gap:10px;">
+              <button type="submit" class="btn" style="flex:1;">Registrarse</button>
+              <button type="button" id="toggle-login" class="btn" style="flex:1; background-color:#666;">Volver</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
